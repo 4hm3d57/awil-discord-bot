@@ -22,6 +22,15 @@ type QuoteResponse struct {
 	Limit  int     `json:"limit"`
 }
 
+type Challenge struct {
+	Url  string `json:"url"`
+	Name string `json:"name"`
+}
+
+type ChallengeResponse struct {
+	Challenges []Challenge
+}
+
 func HandleHello(s *discordgo.Session, m *discordgo.MessageCreate) {
 	if m.Author.ID == s.State.User.ID {
 		return
@@ -64,5 +73,38 @@ func HandleQuotes(s *discordgo.Session, m *discordgo.MessageCreate) {
 		response := fmt.Sprintf("\"%s\" - %s", q.Quote, q.Author)
 		s.ChannelMessageSend(m.ChannelID, response)
 
+	}
+}
+
+func HandleChallenges(s *discordgo.Session, m *discordgo.MessageCreate) {
+	if m.Author.ID == s.State.User.ID {
+		return
+	}
+
+	if strings.ToLower(m.Content) == "!challenge" {
+		data, err := os.ReadFile("tests/challenges.json")
+		if err != nil {
+			s.ChannelMessageSend(m.ChannelID, "Error opening challenges json file")
+			return
+		}
+
+		var response_data ChallengeResponse
+		err = json.Unmarshal(data, &response_data)
+		if err != nil {
+			s.ChannelMessageSend(m.ChannelID, "Error parsing challenges")
+			return
+		}
+
+		challenges := response_data.Challenges
+
+		if len(challenges) == 0 {
+			s.ChannelMessageSend(m.ChannelID, "No challenges found")
+		}
+
+		random_index := rand.IntN(len(challenges))
+		q := challenges[random_index]
+
+		response := fmt.Sprintf("\"%s\" - %s", q.Name, q.Url)
+		s.ChannelMessageSend(m.ChannelID, response)
 	}
 }
