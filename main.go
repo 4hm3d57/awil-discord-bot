@@ -20,6 +20,7 @@ func main() {
 	token := os.Getenv("TOKEN")
 	dg, err := discordgo.New("Bot " + token)
 	dg.AddHandler(handler.HandleHello)
+	dg.AddHandler(handler.HandleQuotes)
 
 	err = dg.Open()
 	if err != nil {
