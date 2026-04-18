@@ -1,10 +1,11 @@
 package main
 
 import (
+	"awil-bot/handler"
+	"github.com/bwmarrin/discordgo"
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 	"log"
-	"net/http"
 	"os"
 )
 
@@ -16,11 +17,16 @@ func main() {
 
 	router := gin.Default()
 
-	router.GET("/", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{
-			"message": "HI",
-		})
-	})
+	token := os.Getenv("TOKEN")
+	dg, err := discordgo.New("Bot " + token)
+	dg.AddHandler(handler.HandleHello)
+
+	err = dg.Open()
+	if err != nil {
+		log.Fatal("Error opening connection")
+	}
+
+	log.Print("Bot is now online")
 
 	port := os.Getenv("PORT")
 	if port == "" {

@@ -1,9 +1,16 @@
 package handler
 
 import (
-	"fmt"
+	"github.com/bwmarrin/discordgo"
+	"strings"
 )
 
-func do_something() {
-	fmt.Print("Work in progress")
+func HandleHello(s *discordgo.Session, m *discordgo.MessageCreate) {
+	if m.Author.ID == s.State.User.ID {
+		return
+	}
+
+	if strings.EqualFold(m.Content, "hello") {
+		s.ChannelMessageSend(m.ChannelID, "Hello "+m.Author.Username+"! How can I help you")
+	}
 }
