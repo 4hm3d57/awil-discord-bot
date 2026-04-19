@@ -22,6 +22,8 @@ func main() {
 	dg.AddHandler(handler.HandleHello)
 	dg.AddHandler(handler.HandleQuotes)
 	dg.AddHandler(handler.HandleChallenges)
+	dg.AddHandler(handler.HandleListChallenges)
+	dg.AddHandler(handler.AddChallenge)
 
 	err = dg.Open()
 	if err != nil {
